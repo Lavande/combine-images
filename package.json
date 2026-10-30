@@ -1,0 +1,49 @@
+{
+  "name": "combine-images",
+  "version": "1.0.0",
+  "description": "Combine images side by side, vertically or in a grid with Canvas. Zero dependencies; works in the browser, Web Workers and Node.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "files": [
+    "src"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "combine images",
+    "merge images",
+    "image merger",
+    "image combiner",
+    "side by side",
+    "photo grid",
+    "collage",
+    "stitch images",
+    "before after",
+    "canvas"
+  ],
+  "homepage": "https://photomerge.app/developers/combine-images/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lavande/combine-images.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Lavande/combine-images/issues"
+  },
+  "author": "PhotoMerge (https://photomerge.app)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^0.1.65"
+  }
+}
