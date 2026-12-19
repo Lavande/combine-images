@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>combine-images — Zero-Dependency JS Canvas Image Merger Demo</title>
+  <meta name="description" content="Interactive browser playground for combine-images: merge photos side by side, vertically, or in a grid using HTML5 Canvas and OffscreenCanvas with zero uploads.">
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --card: #ffffff;
+      --ink: #111827;
+      --muted: #4b5563;
+      --line: #e5e7eb;
+      --accent: #186e51;
+      --accent-hover: #135840;
+      --code-bg: #0f172a;
+      --code-ink: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.1rem); letter-spacing: -0.02em; }
+    .subtitle { margin: 6px 0 0; color: var(--muted); max-width: 68ch; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.92rem; }
+    .nav-links a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .nav-links a:hover { text-decoration: underline; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .controls label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .controls input[type="number"], .controls select {
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+      width: 84px;
+    }
+    .controls select { width: auto; }
+    .controls input[type="color"] {
+      width: 34px; height: 32px; border: 1px solid #d1d5db; border-radius: 6px; padding: 2px; background: #fff; cursor: pointer;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 8px; font: inherit; font-size: 0.92rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost { background: #fff; color: var(--ink); border-color: #d1d5db; }
+    .btn-ghost:hover { background: #f3f4f6; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .file-input { position: relative; overflow: hidden; }
+    .file-input input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .stage {
+      background: repeating-conic-gradient(#eef0f3 0% 25%, #ffffff 0% 50%) 50% / 16px 16px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      min-height: 220px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+    }
+    .stage canvas { max-width: 100%; height: auto; border-radius: 6px; box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08); }
+    .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; }
+    .status { font-size: 0.88rem; color: var(--muted); margin: 0; }
+    pre {
+      margin: 14px 0 0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    h2 { margin: 0 0 10px; font-size: 1.2rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    th { font-weight: 600; background: #f9fafb; }
+    .cta-box {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      background: linear-gradient(135deg, #f0fdf4 0%, #f8fafc 100%);
+      border-color: #bbf7d0;
+    }
+    .cta-box p { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+    footer { margin-top: 28px; font-size: 0.86rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1><code>combine-images</code> Interactive Demo</h1>
+        <p class="subtitle">Zero-dependency JavaScript layout &amp; Canvas renderer. Everything runs locally in your browser — zero uploads.</p>
+      </div>
+      <nav class="nav-links" aria-label="Project links">
+        <a href="https://photomerge.app/developers/combine-images/">API Docs</a>
+        <a href="https://github.com/Lavande/combine-images">GitHub</a>
+        <a href="https://www.npmjs.com/package/combine-images">npm</a>
+        <a href="https://photomerge.app/">PhotoMerge.app</a>
+      </nav>
+    </header>
+
+    <section class="card" aria-labelledby="playgroundHeading">
+      <h2 id="playgroundHeading" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Interactive Playground</h2>
+      <div class="controls">
+        <label class="btn btn-primary file-input">
+          Choose images
+          <input id="fileInput" type="file" accept="image/*" multiple>
+        </label>
+        <button id="sampleBtn" class="btn btn-ghost" type="button">Reset sample images</button>
+        <label>Direction
+          <select id="direction">
+            <option value="horizontal" selected>horizontal</option>
+            <option value="vertical">vertical</option>
+            <option value="grid">grid</option>
+          </select>
+        </label>
+        <label>Gap <input id="gap" type="number" min="0" max="120" value="18"></label>
+        <label>Padding <input id="padding" type="number" min="0" max="120" value="20"></label>
+        <label>Radius <input id="radius" type="number" min="0" max="120" value="14"></label>
+        <label>BG <input id="bg" type="color" value="#f3f4f6"></label>
+        <label><input id="transparent" type="checkbox"> Transparent</label>
+        <label><input id="labels" type="checkbox" checked> Labels</label>
+      </div>
+
+      <div class="stage">
+        <canvas id="outCanvas" width="10" height="10" aria-label="Combined image preview"></canvas>
+      </div>
+
+      <div class="bar">
+        <p id="status" class="status" role="status">Loading demo...</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="dlPng" class="btn btn-ghost" type="button" disabled>Download PNG</button>
+          <button id="dlWebp" class="btn btn-ghost" type="button" disabled>Download WebP</button>
+        </div>
+      </div>
+
+      <pre><code id="snippet"></code></pre>
+    </section>
+
+    <section class="card cta-box">
+      <div>
+        <strong>Need a full no-code photo merger?</strong>
+        <p>Use <a href="https://photomerge.app/" style="color:var(--accent);font-weight:600;">PhotoMerge.app</a> for drag-and-drop photo merging, ID card front &amp; back PDFs, batch before/after exports, and local OpenCV.js panorama stitching — no signup, no watermark, 100% client-side.</p>
+      </div>
+      <a class="btn btn-primary" href="https://photomerge.app/">Open PhotoMerge.app</a>
+    </section>
+
+    <section class="card">
+      <h2>Library Comparison</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Library</th>
+              <th>Environments</th>
+              <th>Dependencies</th>
+              <th>Auto Aspect-Ratio Scaling</th>
+              <th>Pure Layout Math</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><code>combine-images</code></strong></td>
+              <td>Browser, Web Worker, Node</td>
+              <td>0 (~3.3 KB gz)</td>
+              <td>Horizontal, vertical &amp; centered grid</td>
+              <td>Yes (<code>computeLayout</code>)</td>
+            </tr>
+            <tr>
+              <td><code>merge-images</code></td>
+              <td>Browser, Node</td>
+              <td>0</td>
+              <td>Manual x/y offsets only</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td><code>sharp</code></td>
+              <td>Node only (libvips)</td>
+              <td>Native binary</td>
+              <td>Manual composite coordinates</td>
+              <td>No</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span>MIT License · Built by <a href="https://photomerge.app/">PhotoMerge.app</a></span>
+      <span>Read the <a href="https://photomerge.app/developers/combine-images/#limits">Browser Canvas Limits &amp; Memory Guide</a></span>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { combineImages, canvasToBlob } from 'https://cdn.jsdelivr.net/npm/combine-images@1/src/index.js';
+
+    const $ = id => document.getElementById(id);
+    const els = {
+      fileInput: $('fileInput'),
+      sampleBtn: $('sampleBtn'),
+      direction: $('direction'),
+      gap: $('gap'),
+      padding: $('padding'),
+      radius: $('radius'),
+      bg: $('bg'),
+      transparent: $('transparent'),
+      labels: $('labels'),
+      canvas: $('outCanvas'),
+      status: $('status'),
+      snippet: $('snippet'),
+      dlPng: $('dlPng'),
+      dlWebp: $('dlWebp'),
+    };
+
+    let currentSources = [];
+
+    function makeSampleCard(title, subtitle, c1, c2, w, h) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, c1);
+      g.addColorStop(1, c2);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.beginPath();
+      ctx.arc(w * 0.78, h * 0.25, Math.min(w, h) * 0.26, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 ${Math.round(h * 0.11)}px system-ui, -apple-system, sans-serif`;
+      ctx.fillText(title, w * 0.08, h * 0.48);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = `500 ${Math.round(h * 0.062)}px system-ui, -apple-system, sans-serif`;
+      ctx.fillText(subtitle, w * 0.08, h * 0.62);
+      return c;
+    }
+
+    function loadSamples() {
+      currentSources = [
+        makeSampleCard('Sample A', '640 × 440 landscape', '#1e3a5f', '#2e7d6b', 640, 440),
+        makeSampleCard('Sample B', '480 × 560 portrait', '#9a3412', '#d97706', 480, 560),
+        makeSampleCard('Sample C', '600 × 450 4:3 card', '#312e81', '#0284c7', 600, 450),
+      ];
+      render();
+    }
+
+    function readOptions() {
+      const direction = els.direction.value;
+      const gap = Math.max(0, Number(els.gap.value) || 0);
+      const padding = Math.max(0, Number(els.padding.value) || 0);
+      const radius = Math.max(0, Number(els.radius.value) || 0);
+      const background = els.transparent.checked ? null : els.bg.value;
+      const labels = els.labels.checked
+        ? currentSources.map((_, i) => (currentSources.length === 2 ? ['Before', 'After'][i] : `Photo ${i + 1}`))
+        : [];
+      return { direction, gap, padding, radius, background, labels, maxSize: 1800 };
+    }
+
+    async function render() {
+      if (!currentSources.length) return;
+      const opts = readOptions();
+      try {
+        await combineImages(currentSources, { ...opts, canvas: els.canvas });
+        els.status.textContent = `Rendered ${currentSources.length} images locally → ${els.canvas.width} × ${els.canvas.height} px (0 bytes uploaded).`;
+        els.dlPng.disabled = false;
+        els.dlWebp.disabled = false;
+        const cleanOpts = {
+          direction: opts.direction,
+          gap: opts.gap,
+          padding: opts.padding,
+          radius: opts.radius,
+          background: opts.background,
+          ...(opts.labels.length ? { labels: opts.labels } : {}),
+          maxSize: opts.maxSize,
+        };
+        els.snippet.textContent =
+`import { combineImages, canvasToBlob } from 'combine-images';
+
+const canvas = await combineImages(files, ${JSON.stringify(cleanOpts, null, 2)});
+const blob = await canvasToBlob(canvas, 'image/webp', 0.9);`;
+      } catch (err) {
+        els.status.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    async function download(mime, ext) {
+      const blob = await canvasToBlob(els.canvas, mime, 0.92);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `combined.${ext}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    els.fileInput.addEventListener('change', () => {
+      if (els.fileInput.files && els.fileInput.files.length) {
+        currentSources = Array.from(els.fileInput.files);
+        render();
+      }
+    });
+    els.sampleBtn.addEventListener('click', () => {
+      els.fileInput.value = '';
+      loadSamples();
+    });
+    ['direction', 'gap', 'padding', 'radius', 'bg', 'transparent', 'labels'].forEach(key => {
+      els[key].addEventListener('input', render);
+      els[key].addEventListener('change', render);
+    });
+    els.dlPng.addEventListener('click', () => download('image/png', 'png'));
+    els.dlWebp.addEventListener('click', () => download('image/webp', 'webp'));
+
+    loadSamples();
+  </script>
+</body>
+</html>
