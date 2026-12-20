@@ -12,6 +12,7 @@ Combine images side by side, vertically, or in a responsive grid on Canvas — w
 
 - **Full API docs & playground:** [photomerge.app/developers/combine-images](https://photomerge.app/developers/combine-images/)
 - **Minimal GitHub Pages demo:** [lavande.github.io/combine-images](https://lavande.github.io/combine-images/)
+- **Chrome Extension:** Install [PhotoMerge for Chrome](https://chromewebstore.google.com/detail/photomerge-%E2%80%94-free-private/bkgnjanpbfolifjbceheagkhkpjpifpg) — a free, zero-upload MV3 side-panel photo merger powered directly by `combine-images`.
 - **Need a no-code editor?** Try the free browser-based photo merge tool at [PhotoMerge.app](https://photomerge.app/) — built on the same zero-upload layout engine, with drag-and-drop editing, overlays, batch before/after pairs, ID card PDFs, and OpenCV.js panorama stitching.
 
 ## Install
