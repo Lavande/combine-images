@@ -13,7 +13,23 @@ Combine images side by side, vertically, or in a responsive grid on Canvas — w
 - **Full API docs & playground:** [photomerge.app/developers/combine-images](https://photomerge.app/developers/combine-images/)
 - **Minimal GitHub Pages demo:** [lavande.github.io/combine-images](https://lavande.github.io/combine-images/)
 - **Chrome Extension:** Install [PhotoMerge for Chrome](https://chromewebstore.google.com/detail/photomerge-%E2%80%94-free-private/bkgnjanpbfolifjbceheagkhkpjpifpg) — a free, zero-upload MV3 side-panel photo merger powered directly by `combine-images`.
-- **Need a no-code editor?** Try the free browser-based photo merge tool at [PhotoMerge.app](https://photomerge.app/) — built on the same zero-upload layout engine, with drag-and-drop editing, overlays, batch before/after pairs, ID card PDFs, and OpenCV.js panorama stitching.
+- **Need a no-code editor?** Try the free browser-based photo merge tool at [PhotoMerge.app](https://photomerge.app/) — built on the same zero-upload HTML5 Canvas engine (verifiable offline in Airplane Mode; see [per-tool Privacy verification](https://photomerge.app/privacy/)).
+
+### Live Browser-Local Tools Built with `combine-images`
+
+Every tool below runs 100% locally on your device with zero uploads, no account, and no watermarks:
+
+| Tool | What it does |
+| --- | --- |
+| [Photo Merge Editor](https://photomerge.app/) | Combine photos side by side, stacked vertically, in custom grids, or blended overlays |
+| [Online Photo Booth](https://photomerge.app/photo-booth/) | 100% free unlimited webcam photo strip maker (2–6 shots or upload 2–6 photos) · 2×6 strip & 4×6 print sheet at 300 DPI |
+| [Split Image](https://photomerge.app/split-image/) | Cut one image into rows × columns (up to 10×10) or fixed exact pixel tile sizes with Equal/Exact modes |
+| [Instagram Grid Maker](https://photomerge.app/instagram-grid-maker/) | Slice a 3,240×4,320 px canvas into 3:4 profile tiles (1080×1440 px) numbered in reverse posting order |
+| [Instagram Carousel Splitter](https://photomerge.app/instagram-carousel-splitter/) | Join up to 20 separate photos edge to edge or slice a panorama into 2–20 seamless 4:5 / 3:4 / 1:1 swipe slides |
+| [HEIC to PDF Converter](https://photomerge.app/heic-to-pdf/) | Convert iPhone HEIC/HEIF photos into one multi-page PDF locally (native Safari or libheif-js WASM, strips GPS/EXIF) |
+| [Images to PDF](https://photomerge.app/images-to-pdf/) | Combine JPG, PNG, WebP, GIF, AVIF & HEIC into one A4, US Letter, or Fit-to-Image PDF |
+| [Stitch Panorama](https://photomerge.app/stitch-photos/) | Automatically align & blend overlapping photos locally using OpenCV.js |
+| [Batch Before & After](https://photomerge.app/batch-compare/) | Pair up to 40 photos (20 pairs) side by side with consistent labels and styling |
 
 ## Install
 
