@@ -118,6 +118,25 @@ await writeFile('grid.png', await canvas.encode('png'));
 | **`jimp`** | Node / heavy in browser | Multiple pure-JS codecs | Manual `.composite()` math | Bitmap fonts only | No | Pure-JS Node environments without native bindings |
 | **Raw `<canvas>`** | Browser / Worker | 0 | DIY math, EXIF & clipping boilerplate | DIY | DIY | Custom bespoke rendering engines |
 
+## Architecture & Browser Canvas Limits
+
+`combine-images` was extracted directly from the production client-side rendering pipeline of [PhotoMerge.app](https://photomerge.app/). Every pixel operation stays in browser memory or a local Node buffer — zero remote uploads required.
+
+![Zero-upload client-side browser image processing architecture](./docs/architecture.webp)
+
+### Practical Canvas Guardrails (Production Notes)
+
+When combining high-resolution phone photos (e.g., 48 MP iPhone captures) in browser environments, two real limits matter:
+
+| Environment | Safe Max Edge | Safe Total Area | Recommended `maxSize` |
+| --- | --- | --- | --- |
+| Desktop Chrome / Edge | `16,384 px` | `~268 MP` (keep `≤ 96 MP` for fast `toBlob`) | `4000`–`8000` |
+| Desktop Safari / Firefox | `16,384 px` | `~64–96 MP` | `4000` |
+| iOS Safari (Mobile) | `4,096–16,384 px` | `~16.7 MP` per canvas allocation | `2048`–`3200` |
+| Node (`@napi-rs/canvas`) | RAM-bound | RAM-bound | Original |
+
+Setting `maxSize` in `combineImages(sources, { maxSize: 4000 })` scales the computed layout cleanly before allocating the destination canvas, preventing blank exports or mobile tab crashes.
+
 ## Layouts
 
 | `direction` | Behavior | Size Options |
